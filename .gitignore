@@ -1,0 +1,28 @@
+# Dependencies
+/vendor/
+composer.phar
+
+# Environment / secrets
+.env
+.env.local
+*.local
+
+# PHP / build
+*.log
+/logs/*.log
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Uploads (keep the folder, ignore contents)
+/public/assets/uploads/*
+!/public/assets/uploads/.gitkeep
+
+# Mail spool (dev)
+/storage/mail/*
+!/storage/mail/.gitkeep
