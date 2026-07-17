@@ -1,0 +1,66 @@
+# =============================================================================
+#  Vite & Gourmand — environnement de développement reproductible.
+#  Fournit PHP 8.2 + Apache, MySQL 8 et MongoDB 7 en une commande.
+#
+#  Démarrage :  docker compose up -d
+#  App        :  http://localhost:8000
+#  Import SQL :  automatique via /docker-entrypoint-initdb.d au 1er démarrage
+# =============================================================================
+services:
+  app:
+    image: php:8.2-apache
+    container_name: vg_app
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+      - ./docker/apache-vhost.conf:/etc/apache2/sites-available/000-default.conf:ro
+    ports:
+      - "8000:80"
+    depends_on:
+      - mysql
+      - mongo
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: vite_gourmand
+      DB_USER: vg_user
+      DB_PASS: vg_pass
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: vite_gourmand_stats
+    # Installe pdo_mysql + l'extension mongodb, active mod_rewrite, puis démarre Apache.
+    command: >
+      bash -c "apt-get update &&
+               apt-get install -y libssl-dev pkg-config &&
+               docker-php-ext-install pdo_mysql &&
+               pecl install mongodb &&
+               docker-php-ext-enable mongodb &&
+               a2enmod rewrite &&
+               apache2-foreground"
+
+  mysql:
+    image: mysql:8.0
+    container_name: vg_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vite_gourmand
+      MYSQL_USER: vg_user
+      MYSQL_PASSWORD: vg_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - vg_mysql_data:/var/lib/mysql
+      # Les fichiers .sql de ce dossier sont exécutés au premier démarrage.
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+  mongo:
+    image: mongo:7
+    container_name: vg_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - vg_mongo_data:/data/db
+
+volumes:
+  vg_mysql_data:
+  vg_mongo_data:
