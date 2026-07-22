@@ -1,9 +1,10 @@
 # Gestion de projet — Vite & Gourmand
 
-**Outil de gestion de projet (Trello) : `<COLLER_ICI_LE_LIEN_PUBLIC_DU_BOARD>`**
+**Outil de gestion de projet (Trello) :**
+<https://trello.com/b/6a61144db9ea5a1e23695e3f/my-trello-board>
 
-> Remplacez le lien ci-dessus par l'URL publique de votre board Trello, puis
-> reportez ce même lien dans l'en-tête de la copie à rendre.
+> Board public en lecture seule. Reportez ce même lien dans l'en-tête de la
+> copie à rendre.
 
 ## 1. Méthodologie
 
