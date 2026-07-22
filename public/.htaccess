@@ -8,9 +8,20 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# Security headers (baseline; refined in Phase 11).
+# Security headers.
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    # Content Security Policy: allow self + jsDelivr (Bootstrap, Chart.js).
+    # 'unsafe-inline' is required for the small inline chart bootstrap script.
+    Header set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; connect-src 'self'; frame-ancestors 'self'"
+    # HSTS (production is HTTPS-only).
+    Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
+
+# Block access to sensitive files if ever exposed.
+<FilesMatch "(^\.env|composer\.(json|lock)|\.md)$">
+    Require all denied
+</FilesMatch>
