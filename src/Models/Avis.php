@@ -11,6 +11,30 @@ use App\Services\Database;
  */
 final class Avis
 {
+    public static function existsForCommande(int $commandeId): bool
+    {
+        $stmt = Database::connection()->prepare('SELECT 1 FROM avis WHERE commande_id = :c');
+        $stmt->execute(['c' => $commandeId]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    /**
+     * Create a pending review (moderation) tied to a completed order.
+     */
+    public static function create(int $userId, int $commandeId, int $note, string $commentaire): void
+    {
+        $stmt = Database::connection()->prepare(
+            'INSERT INTO avis (utilisateur_id, commande_id, note, commentaire, statut)
+             VALUES (:uid, :cid, :note, :comment, "en_attente")'
+        );
+        $stmt->execute([
+            'uid'     => $userId,
+            'cid'     => $commandeId,
+            'note'    => $note,
+            'comment' => $commentaire,
+        ]);
+    }
+
     /**
      * Validated reviews shown on the home page.
      *

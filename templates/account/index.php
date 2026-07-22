@@ -9,7 +9,7 @@
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h5">Mes commandes</h2>
-                    <p class="text-muted small mb-0">Suivi et historique (disponible prochainement).</p>
+                    <p class="mb-0"><a href="/mon-compte/commandes">Suivi et historique</a></p>
                 </div>
             </div>
         </div>
@@ -17,7 +17,7 @@
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h5">Mes informations</h2>
-                    <p class="text-muted small mb-0">Modifier vos coordonnées (disponible prochainement).</p>
+                    <p class="mb-0"><a href="/mon-compte/profil">Modifier mes coordonnées</a></p>
                 </div>
             </div>
         </div>
