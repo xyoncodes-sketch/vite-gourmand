@@ -21,6 +21,7 @@ $pageTitle = isset($title) ? $title . ' — Vite & Gourmand' : 'Vite & Gourmand'
     <?= View::capture('partials/header') ?>
 
     <main id="contenu-principal" class="flex-grow-1">
+        <?= View::capture('partials/flash') ?>
         <?= $content ?>
     </main>
 
