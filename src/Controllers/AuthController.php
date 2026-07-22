@@ -219,9 +219,11 @@ final class AuthController
 
     private function homeForRole(string $role): string
     {
-        // /admin and /employe areas are added in Phases 8-9; until then every
-        // role lands on the account page.
-        return '/mon-compte';
+        return match ($role) {
+            Auth::ROLE_ADMIN => '/admin',
+            Auth::ROLE_STAFF => '/employe',
+            default          => '/mon-compte',
+        };
     }
 
     private function appUrl(): string

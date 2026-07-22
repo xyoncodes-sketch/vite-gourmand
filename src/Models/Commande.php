@@ -84,6 +84,134 @@ final class Commande
         }
     }
 
+    /**
+     * Allowed next statuses given the current status and whether equipment was
+     * lent. Drives the employee status workflow (cancellation is a separate,
+     * contact-gated action).
+     *
+     * @return array<int,string>
+     */
+    public static function nextStatuses(array $order): array
+    {
+        $lent = (int) $order['pret_materiel'] === 1;
+        return match ($order['statut']) {
+            'en_attente'              => ['accepte'],
+            'accepte'                 => ['en_preparation'],
+            'en_preparation'          => ['en_cours_livraison'],
+            'en_cours_livraison'      => ['livre'],
+            'livre'                   => $lent ? ['attente_retour_materiel'] : ['terminee'],
+            'attente_retour_materiel' => ['terminee'],
+            default                   => [],
+        };
+    }
+
+    /**
+     * Apply a status change (staff/admin). Records history. Returns the order
+     * row after the change, or null if the transition is not allowed.
+     *
+     * @return array<string,mixed>|null
+     */
+    public static function updateStatus(int $id, string $newStatus, int $userId, ?bool $pretMateriel, ?string $comment): ?array
+    {
+        $db = Database::connection();
+        $db->beginTransaction();
+        try {
+            $stmt = $db->prepare('SELECT * FROM commande WHERE id = :id FOR UPDATE');
+            $stmt->execute(['id' => $id]);
+            $order = $stmt->fetch();
+            if (!$order) {
+                $db->rollBack();
+                return null;
+            }
+
+            // Allow the employee to record an equipment loan up to delivery.
+            if ($pretMateriel !== null && in_array($order['statut'], ['accepte', 'en_preparation', 'en_cours_livraison'], true)) {
+                $db->prepare('UPDATE commande SET pret_materiel = :m WHERE id = :id')
+                   ->execute(['m' => $pretMateriel ? 1 : 0, 'id' => $id]);
+                $order['pret_materiel'] = $pretMateriel ? 1 : 0;
+            }
+
+            if (!in_array($newStatus, self::nextStatuses($order), true)) {
+                $db->rollBack();
+                return null;
+            }
+
+            // Terminating a material-return step marks the material as returned.
+            if ($order['statut'] === 'attente_retour_materiel' && $newStatus === 'terminee') {
+                $db->prepare('UPDATE commande SET retour_materiel = 1 WHERE id = :id')->execute(['id' => $id]);
+            }
+
+            $db->prepare('UPDATE commande SET statut = :s WHERE id = :id')
+               ->execute(['s' => $newStatus, 'id' => $id]);
+            self::addStatus($id, $newStatus, $userId, $comment, $db);
+
+            $db->commit();
+            return self::find($id);
+        } catch (\Throwable $e) {
+            $db->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Employee cancellation — requires a contact reason + method (the client
+     * must be contacted first). Restores stock.
+     */
+    public static function staffCancel(int $id, int $userId, string $methode, string $motif): bool
+    {
+        $db = Database::connection();
+        $db->beginTransaction();
+        try {
+            $stmt = $db->prepare('SELECT * FROM commande WHERE id = :id FOR UPDATE');
+            $stmt->execute(['id' => $id]);
+            $order = $stmt->fetch();
+            if (!$order || in_array($order['statut'], ['terminee', 'annulee'], true)) {
+                $db->rollBack();
+                return false;
+            }
+            $db->prepare(
+                'UPDATE commande SET statut = "annulee", contact_methode = :meth, contact_motif = :motif WHERE id = :id'
+            )->execute(['meth' => $methode, 'motif' => $motif, 'id' => $id]);
+            $db->prepare('UPDATE menu SET quantite_restante = quantite_restante + 1 WHERE id = :m')
+               ->execute(['m' => $order['menu_id']]);
+            self::addStatus($id, 'annulee', $userId, 'Annulée par l\'équipe (' . $methode . ') : ' . $motif, $db);
+
+            $db->commit();
+            return true;
+        } catch (\Throwable $e) {
+            $db->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * All orders for staff, optionally filtered by status and/or client id.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public static function allForStaff(?string $statut = null, ?int $clientId = null): array
+    {
+        $sql = 'SELECT c.*, m.titre AS menu_titre, u.nom, u.prenom, u.email
+                  FROM commande c
+                  JOIN menu m ON m.id = c.menu_id
+                  JOIN utilisateur u ON u.id = c.utilisateur_id
+                 WHERE 1=1';
+        $params = [];
+        if ($statut !== null && $statut !== '') {
+            $sql .= ' AND c.statut = :statut';
+            $params['statut'] = $statut;
+        }
+        if ($clientId !== null && $clientId > 0) {
+            $sql .= ' AND c.utilisateur_id = :uid';
+            $params['uid'] = $clientId;
+        }
+        $sql .= ' ORDER BY c.date_creation DESC';
+
+        $stmt = Database::connection()->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
     public static function addStatus(int $commandeId, string $statut, ?int $userId, ?string $comment, ?PDO $db = null): void
     {
         $db ??= Database::connection();

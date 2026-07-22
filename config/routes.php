@@ -15,6 +15,8 @@ use App\Controllers\AccountController;
 use App\Controllers\LegalController;
 use App\Controllers\MenuController;
 use App\Controllers\OrderController;
+use App\Controllers\EmployeeController;
+use App\Controllers\CatalogController;
 
 /** @var Router $router */
 
@@ -56,6 +58,33 @@ $router->post('/mon-compte/commandes/{id}/modifier', [$account, 'updateOrder']);
 $router->post('/mon-compte/commandes/{id}/avis', [$account, 'submitReview']);
 $router->get('/mon-compte/profil', [$account, 'profile']);
 $router->post('/mon-compte/profil', [$account, 'updateProfile']);
+
+// --- Employee area (Phase 8) — admin allowed too ---
+$emp = new EmployeeController();
+$router->get('/employe', [$emp, 'dashboard']);
+$router->get('/employe/commandes', [$emp, 'orders']);
+$router->get('/employe/commandes/{id}', [$emp, 'showOrder']);
+$router->post('/employe/commandes/{id}/statut', [$emp, 'updateStatus']);
+$router->post('/employe/commandes/{id}/annuler', [$emp, 'cancelOrder']);
+$router->get('/employe/avis', [$emp, 'reviews']);
+$router->post('/employe/avis/{id}/moderer', [$emp, 'moderateReview']);
+
+// --- Catalogue CRUD (Phase 8) — menus, plats, horaires ---
+$cat = new CatalogController();
+$router->get('/gestion/menus', [$cat, 'menus']);
+$router->get('/gestion/menus/nouveau', [$cat, 'menuForm']);
+$router->post('/gestion/menus/nouveau', [$cat, 'saveMenu']);
+$router->get('/gestion/menus/{id}/modifier', [$cat, 'menuForm']);
+$router->post('/gestion/menus/{id}/modifier', [$cat, 'saveMenu']);
+$router->post('/gestion/menus/{id}/supprimer', [$cat, 'deleteMenu']);
+$router->get('/gestion/plats', [$cat, 'plats']);
+$router->get('/gestion/plats/nouveau', [$cat, 'platForm']);
+$router->post('/gestion/plats/nouveau', [$cat, 'savePlat']);
+$router->get('/gestion/plats/{id}/modifier', [$cat, 'platForm']);
+$router->post('/gestion/plats/{id}/modifier', [$cat, 'savePlat']);
+$router->post('/gestion/plats/{id}/supprimer', [$cat, 'deletePlat']);
+$router->get('/gestion/horaires', [$cat, 'hours']);
+$router->post('/gestion/horaires', [$cat, 'saveHours']);
 
 // --- Legal / RGPD ---
 $legal = new LegalController();
