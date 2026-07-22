@@ -70,9 +70,14 @@ Les écrans de référence de la charte sont :
 | 3 | Détail d'un menu / commande | `/menus/3` puis `/commander?menu=3` |
 
 Chacun est décliné en **version bureau** et **version mobile** (responsive
-Bootstrap, points de rupture `md`/`lg`). Ces maquettes sont générées par capture
-d'écran de l'application en ligne <https://my-project.alwaysdata.net> (voir le
-dossier `docs/charte-graphique/` pour les images exportées).
+Bootstrap, points de rupture `md`/`lg`), capturé depuis l'application en ligne
+<https://my-project.alwaysdata.net>.
+
+| Écran | Bureau | Mobile |
+|-------|--------|--------|
+| Accueil | ![Accueil bureau](charte-graphique/accueil-desktop.png) | ![Accueil mobile](charte-graphique/accueil-mobile.png) |
+| Menus | ![Menus bureau](charte-graphique/menus-desktop.png) | ![Menus mobile](charte-graphique/menus-mobile.png) |
+| Détail | ![Détail bureau](charte-graphique/detail-desktop.png) | ![Détail mobile](charte-graphique/detail-mobile.png) |
 
 ### Gabarit (wireframe) — Accueil
 ```
