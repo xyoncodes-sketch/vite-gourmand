@@ -17,6 +17,7 @@ use App\Controllers\MenuController;
 use App\Controllers\OrderController;
 use App\Controllers\EmployeeController;
 use App\Controllers\CatalogController;
+use App\Controllers\AdminController;
 
 /** @var Router $router */
 
@@ -85,6 +86,13 @@ $router->post('/gestion/plats/{id}/modifier', [$cat, 'savePlat']);
 $router->post('/gestion/plats/{id}/supprimer', [$cat, 'deletePlat']);
 $router->get('/gestion/horaires', [$cat, 'hours']);
 $router->post('/gestion/horaires', [$cat, 'saveHours']);
+
+// --- Admin area (Phase 9) — admin only ---
+$admin = new AdminController();
+$router->get('/admin', [$admin, 'dashboard']);
+$router->get('/admin/employes', [$admin, 'employees']);
+$router->post('/admin/employes/nouveau', [$admin, 'createEmployee']);
+$router->post('/admin/employes/{id}/statut', [$admin, 'toggleEmployee']);
 
 // --- Legal / RGPD ---
 $legal = new LegalController();
