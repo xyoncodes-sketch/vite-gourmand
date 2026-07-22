@@ -9,6 +9,28 @@ Stack : **PHP 8 (PDO)** · **MySQL 8 / MariaDB** (relationnel) · **MongoDB**
 > L'interface et le contenu sont en français. Le code et les commentaires
 > internes sont en français également pour rester cohérents.
 
+**Application en ligne : <https://my-project.alwaysdata.net>** ·
+**Dépôt : <https://github.com/xyoncodes-sketch/vite-gourmand>**
+
+## Fonctionnalités
+- **Visiteur** : accueil (avis validés), catalogue de menus avec **filtres AJAX**
+  (prix, thème, régime, personnes), fiche détaillée (conditions mises en avant).
+- **Client** : inscription (politique de mot de passe, RGPD, e-mail de bienvenue),
+  connexion, réinitialisation par e-mail, **commande** avec moteur de prix
+  (livraison hors Bordeaux, remise ≥ 5 personnes au-dessus du minimum),
+  suivi/annulation/modification, dépôt d'avis.
+- **Employé** : gestion des commandes (filtres, **workflow de statuts** avec
+  e-mails retour matériel/avis), annulation avec contact obligatoire,
+  modération des avis, **CRUD** menus/plats/horaires.
+- **Administrateur** : **statistiques NoSQL** (commandes/menu, CA filtrable),
+  création/désactivation d'employés.
+
+## Documentation (dossier `docs/`)
+- [Documentation technique](docs/documentation-technique.md) — choix, **MCD**,
+  cas d'utilisation, séquences (diagrammes Mermaid).
+- [Déploiement](docs/deploiement.md) · [Sécurité](docs/securite.md)
+- [Manuel d'utilisation](docs/manuel-utilisateur.md) · [Traçabilité QA](docs/qa-traceabilite.md)
+
 ---
 
 ## Sommaire
