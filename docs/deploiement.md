@@ -37,14 +37,15 @@ Cette chaîne servira de valeur à `MONGO_URI`.
 1. Créer un compte gratuit sur <https://www.alwaysdata.com> (offre *Public 100 Mo*).
 2. **Bases de données → MySQL → Ajouter une base** : noter le **nom de la base**,
    l'**utilisateur**, le **mot de passe** et l'**hôte** (ex. `mysql-<compte>.alwaysdata.net`).
-3. **Environnement → PHP** : sélectionner **PHP 8.2** et activer l'extension
-   **mongodb** (section *Extensions* / directive `extension=mongodb`).
-4. **Sites → Ajouter un site** :
-   - Type : *PHP* (Apache).
-   - **Racine (document root)** : `/vite-gourmand/public` (pointer sur le
-     dossier `public/`, pas la racine du projet).
-   - Nom de domaine : `<compte>.alwaysdata.net` (fourni gratuitement) — le
-     HTTPS/SSL Let's Encrypt est automatique.
+3. **Domaines → Ajouter un domaine** : réserver le sous-domaine gratuit
+   `<compte>.alwaysdata.net` (sinon l'ajout de site renvoie « le domaine ne vous
+   appartient pas »).
+4. **Web → Sites → Ajouter un site** :
+   - Type : *PHP* · **Version : PHP 8.2**.
+   - Nom de domaine : `<compte>.alwaysdata.net` — HTTPS/SSL Let's Encrypt automatique.
+   - **Racine (document root)** : `/home/<compte>/public`. Sur l'offre gratuite ce
+     champ n'est pas modifiable ; on le fait pointer vers le projet par un lien
+     symbolique (voir §3).
 
 ---
 
@@ -55,13 +56,53 @@ Depuis l'accès **SSH** d'AlwaysData (`ssh <compte>@ssh-<compte>.alwaysdata.net`
 ```bash
 cd ~
 git clone https://github.com/<votre-compte>/vite-gourmand.git
-cd vite-gourmand
-php composer.phar install --no-dev --optimize-autoloader
-# (ou : composer install  si Composer est disponible globalement)
+# La racine du site est figée sur ~/public : on la relie au dossier public/ du projet.
+ln -s vite-gourmand/public public
 ```
 
-*Alternative sans Git* : transférer le projet par **SFTP**, puis lancer
-`composer install` en SSH.
+L'installation des dépendances Composer est faite **après** avoir activé
+l'extension mongodb (voir §3bis), sinon `composer install` échoue sur
+`ext-mongodb`.
+
+*Alternative sans Git* : transférer le projet par **SFTP**.
+
+---
+
+## 3bis. Activer l'extension PHP mongodb (spécifique AlwaysData)
+
+Le `php.ini` du compte (`~/admin/config/php/php.ini`) est **en lecture seule** :
+il est généré par le panneau. AlwaysData compile les extensions PECL par compte
+avec son script maison `ad_install_pecl`.
+
+1. Compiler le driver (en SSH) :
+
+   ```bash
+   cd ~
+   ad_install_pecl mongodb
+   ```
+
+   Le script affiche à la fin la ligne à ajouter, ex. :
+   `extension=/home/<compte>/mongodb-8.2.so`
+
+2. **Panneau → Environnement → PHP** : dans la zone de configuration
+   (directives `php.ini`), ajouter cette ligne puis **enregistrer** :
+
+   ```ini
+   extension=/home/<compte>/mongodb-8.2.so
+   ```
+
+3. Vérifier : `php -m | grep mongodb` doit renvoyer `mongodb`.
+
+> ⚠️ `ad_install_pecl` installe la **dernière** version du driver (série 2.x).
+> Le projet est donc aligné sur `mongodb/mongodb ^2.0` (extension **2.x**) ;
+> ne pas revenir à la série 1.x côté serveur.
+
+Installer ensuite les dépendances :
+
+```bash
+cd ~/vite-gourmand
+composer install --no-dev --optimize-autoloader
+```
 
 ---
 
