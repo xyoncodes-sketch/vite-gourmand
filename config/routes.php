@@ -14,6 +14,7 @@ use App\Controllers\AuthController;
 use App\Controllers\AccountController;
 use App\Controllers\LegalController;
 use App\Controllers\MenuController;
+use App\Controllers\OrderController;
 
 /** @var Router $router */
 
@@ -37,6 +38,12 @@ $router->get('/mot-de-passe-oublie', [$auth, 'showForgot']);
 $router->post('/mot-de-passe-oublie', [$auth, 'sendReset']);
 $router->get('/reinitialiser-mot-de-passe', [$auth, 'showReset']);
 $router->post('/reinitialiser-mot-de-passe', [$auth, 'resetPassword']);
+
+// --- Ordering (Phase 6) ---
+$order = new OrderController();
+$router->get('/commander', [$order, 'showForm']);
+$router->post('/commander/devis', [$order, 'quote']);
+$router->post('/commander', [$order, 'submit']);
 
 // --- Account (Phase 4 stub, extended in Phase 7) ---
 $router->get('/mon-compte', [new AccountController(), 'index']);
