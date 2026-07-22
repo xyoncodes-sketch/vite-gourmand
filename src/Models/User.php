@@ -130,4 +130,37 @@ final class User
         );
         $stmt->execute(['mdp' => password_hash($plainPassword, PASSWORD_DEFAULT), 'id' => $id]);
     }
+
+    /* ----------------------------------------------------- Admin: employees */
+
+    /**
+     * Create an employee account (role "employe"). Admin accounts can NOT be
+     * created from the application (enforced by hard-coding ROLE_STAFF here).
+     */
+    public static function createEmployee(string $nom, string $prenom, string $email, string $password, string $gsm): int
+    {
+        return self::create([
+            'nom' => $nom, 'prenom' => $prenom, 'email' => $email,
+            'password' => $password, 'gsm' => $gsm, 'consentement_rgpd' => true,
+        ], self::ROLE_STAFF);
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public static function employees(): array
+    {
+        return Database::connection()->query(
+            'SELECT id, nom, prenom, email, gsm, actif, date_creation
+               FROM utilisateur WHERE role_id = ' . self::ROLE_STAFF . '
+           ORDER BY date_creation DESC'
+        )->fetchAll();
+    }
+
+    public static function setActive(int $id, bool $active): void
+    {
+        // Only employees can be toggled (never an admin), for safety.
+        $stmt = Database::connection()->prepare(
+            'UPDATE utilisateur SET actif = :a WHERE id = :id AND role_id = ' . self::ROLE_STAFF
+        );
+        $stmt->execute(['a' => $active ? 1 : 0, 'id' => $id]);
+    }
 }
