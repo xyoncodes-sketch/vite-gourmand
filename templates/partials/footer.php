@@ -1,6 +1,12 @@
 <?php
-// Opening hours will be loaded from the `horaire` table in Phase 5.
-// The footer structure (hours + legal links) satisfies traceability item #3.
+use App\Core\View;
+use App\Models\Reference;
+// Opening hours loaded from the `horaire` table (traceability item #3).
+$horaires = [];
+try { $horaires = Reference::horaires(); } catch (\Throwable $e) { /* DB not ready */ }
+$fmt = static function (?string $t): string {
+    return $t ? substr($t, 0, 5) : '';
+};
 ?>
 <footer class="bg-dark text-light mt-5 py-4">
     <div class="container">
@@ -12,11 +18,22 @@
             </div>
             <div class="col-md-4">
                 <h2 class="h5">Horaires d'ouverture</h2>
-                <ul class="list-unstyled small mb-0">
-                    <li>Lundi&ndash;Vendredi : 9h00 &ndash; 19h00</li>
-                    <li>Samedi : 9h00 &ndash; 18h00</li>
-                    <li>Dimanche : 10h00 &ndash; 15h00</li>
-                </ul>
+                <?php if ($horaires): ?>
+                    <ul class="list-unstyled small mb-0">
+                        <?php foreach ($horaires as $h): ?>
+                            <li>
+                                <span class="text-capitalize"><?= View::e($h['jour']) ?></span> :
+                                <?php if ((int) $h['ferme'] === 1): ?>
+                                    Fermé
+                                <?php else: ?>
+                                    <?= $fmt($h['heure_ouverture']) ?> &ndash; <?= $fmt($h['heure_fermeture']) ?>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <p class="small mb-0">Du lundi au dimanche.</p>
+                <?php endif; ?>
             </div>
             <div class="col-md-4">
                 <h2 class="h5">Informations</h2>

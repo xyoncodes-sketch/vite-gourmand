@@ -27,7 +27,24 @@
 <section class="bg-light py-5">
     <div class="container">
         <h2 class="h3 text-center mb-4">Les avis de nos clients</h2>
-        <!-- Les avis validés seront chargés depuis la base de données en Phase 5. -->
-        <p class="text-center text-muted">Les avis validés de nos clients apparaîtront ici.</p>
+        <?php if (empty($avis)): ?>
+            <p class="text-center text-muted">Soyez le premier à laisser un avis !</p>
+        <?php else: ?>
+            <div class="row g-4">
+                <?php foreach ($avis as $a): ?>
+                    <div class="col-md-4">
+                        <blockquote class="card h-100">
+                            <div class="card-body">
+                                <p class="mb-2" aria-label="Note : <?= (int) $a['note'] ?> sur 5">
+                                    <?php for ($i = 1; $i <= 5; $i++): ?><span aria-hidden="true"><?= $i <= (int) $a['note'] ? '★' : '☆' ?></span><?php endfor; ?>
+                                </p>
+                                <p class="card-text">« <?= View::e($a['commentaire']) ?> »</p>
+                                <footer class="blockquote-footer mt-2"><?= View::e($a['prenom']) ?></footer>
+                            </div>
+                        </blockquote>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
