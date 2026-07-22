@@ -11,6 +11,26 @@ use App\Services\Database;
  */
 final class Avis
 {
+    /** Reviews awaiting moderation. @return array<int,array<string,mixed>> */
+    public static function pending(): array
+    {
+        return Database::connection()->query(
+            'SELECT a.id, a.note, a.commentaire, a.date_creation, a.commande_id, u.prenom, u.nom
+               FROM avis a JOIN utilisateur u ON u.id = a.utilisateur_id
+              WHERE a.statut = "en_attente"
+           ORDER BY a.date_creation ASC'
+        )->fetchAll();
+    }
+
+    public static function moderate(int $id, string $statut): void
+    {
+        if (!in_array($statut, ['valide', 'refuse'], true)) {
+            return;
+        }
+        $stmt = Database::connection()->prepare('UPDATE avis SET statut = :s WHERE id = :id');
+        $stmt->execute(['s' => $statut, 'id' => $id]);
+    }
+
     public static function existsForCommande(int $commandeId): bool
     {
         $stmt = Database::connection()->prepare('SELECT 1 FROM avis WHERE commande_id = :c');

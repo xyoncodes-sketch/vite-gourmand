@@ -124,4 +124,95 @@ final class Menu
         $stmt->execute(['id' => $id]);
         return $stmt->fetch() ?: null;
     }
+
+    /* --------------------------------------------------------------- CRUD */
+
+    /** @return array<int,array<string,mixed>> All menus (incl. inactive) for the back-office. */
+    public static function allForAdmin(): array
+    {
+        return Database::connection()->query(
+            'SELECT id, titre, prix_par_personne, nb_personnes_min, quantite_restante, actif FROM menu ORDER BY titre'
+        )->fetchAll();
+    }
+
+    /** @return array<string,mixed>|null Raw row + linked ids for the edit form. */
+    public static function findForEdit(int $id): ?array
+    {
+        $stmt = Database::connection()->prepare('SELECT * FROM menu WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        $menu = $stmt->fetch();
+        if (!$menu) {
+            return null;
+        }
+        $menu['plat_ids']   = self::linkedIds($id, 'menu_plat', 'plat_id');
+        $menu['theme_ids']  = self::linkedIds($id, 'menu_theme', 'theme_id');
+        $menu['regime_ids'] = self::linkedIds($id, 'menu_regime', 'regime_id');
+        return $menu;
+    }
+
+    /** @return array<int,int> */
+    private static function linkedIds(int $menuId, string $table, string $col): array
+    {
+        $stmt = Database::connection()->prepare("SELECT {$col} FROM {$table} WHERE menu_id = :id");
+        $stmt->execute(['id' => $menuId]);
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /**
+     * @param array<string,mixed> $d
+     * @param array{plats:array<int,int>,themes:array<int,int>,regimes:array<int,int>} $links
+     */
+    public static function save(?int $id, array $d, array $links): int
+    {
+        $db = Database::connection();
+        $db->beginTransaction();
+        try {
+            if ($id === null) {
+                $stmt = $db->prepare(
+                    'INSERT INTO menu (titre, description, nb_personnes_min, prix_par_personne, conditions, quantite_restante, actif)
+                     VALUES (:t, :d, :min, :prix, :cond, :stock, :actif)'
+                );
+                $stmt->execute([
+                    't' => $d['titre'], 'd' => $d['description'], 'min' => $d['nb_personnes_min'],
+                    'prix' => $d['prix_par_personne'], 'cond' => $d['conditions'] ?: null,
+                    'stock' => $d['quantite_restante'], 'actif' => $d['actif'],
+                ]);
+                $id = (int) $db->lastInsertId();
+            } else {
+                $stmt = $db->prepare(
+                    'UPDATE menu SET titre=:t, description=:d, nb_personnes_min=:min, prix_par_personne=:prix,
+                            conditions=:cond, quantite_restante=:stock, actif=:actif WHERE id=:id'
+                );
+                $stmt->execute([
+                    't' => $d['titre'], 'd' => $d['description'], 'min' => $d['nb_personnes_min'],
+                    'prix' => $d['prix_par_personne'], 'cond' => $d['conditions'] ?: null,
+                    'stock' => $d['quantite_restante'], 'actif' => $d['actif'], 'id' => $id,
+                ]);
+            }
+            self::syncLink($db, 'menu_plat', 'plat_id', $id, $links['plats']);
+            self::syncLink($db, 'menu_theme', 'theme_id', $id, $links['themes']);
+            self::syncLink($db, 'menu_regime', 'regime_id', $id, $links['regimes']);
+            $db->commit();
+            return $id;
+        } catch (\Throwable $e) {
+            $db->rollBack();
+            throw $e;
+        }
+    }
+
+    /** @param array<int,int> $ids */
+    private static function syncLink(\PDO $db, string $table, string $col, int $menuId, array $ids): void
+    {
+        $db->prepare("DELETE FROM {$table} WHERE menu_id = :id")->execute(['id' => $menuId]);
+        $ins = $db->prepare("INSERT INTO {$table} (menu_id, {$col}) VALUES (:m, :x)");
+        foreach (array_unique($ids) as $x) {
+            $ins->execute(['m' => $menuId, 'x' => (int) $x]);
+        }
+    }
+
+    /** Soft-delete (deactivate) so historical orders keep their menu reference. */
+    public static function deactivate(int $id): void
+    {
+        Database::connection()->prepare('UPDATE menu SET actif = 0 WHERE id = :id')->execute(['id' => $id]);
+    }
 }

@@ -20,6 +20,11 @@ $user = Auth::user();
                 </ul>
                 <ul class="navbar-nav mb-2 mb-lg-0">
                     <?php if ($user): ?>
+                        <?php if (Auth::is(Auth::ROLE_ADMIN)): ?>
+                            <li class="nav-item"><a class="nav-link" href="/admin">Administration</a></li>
+                        <?php elseif (Auth::is(Auth::ROLE_STAFF)): ?>
+                            <li class="nav-item"><a class="nav-link" href="/employe">Espace employé</a></li>
+                        <?php endif; ?>
                         <li class="nav-item"><a class="nav-link" href="/mon-compte">Bonjour, <?= View::e($user['prenom']) ?></a></li>
                         <li class="nav-item">
                             <form action="/deconnexion" method="post" class="d-inline">
