@@ -13,11 +13,18 @@ use App\Controllers\HealthController;
 use App\Controllers\AuthController;
 use App\Controllers\AccountController;
 use App\Controllers\LegalController;
+use App\Controllers\MenuController;
 
 /** @var Router $router */
 
-// --- Public (Phase 5 will extend these) ---
+// --- Public ---
 $router->get('/', [new HomeController(), 'index']);
+
+// --- Menus (Phase 5) ---
+$menu = new MenuController();
+$router->get('/menus', [$menu, 'index']);
+$router->get('/menus/filter', [$menu, 'filter']);   // AJAX endpoint (before /menus/{id})
+$router->get('/menus/{id}', [$menu, 'show']);
 
 // --- Authentication (Phase 4) ---
 $auth = new AuthController();

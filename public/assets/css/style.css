@@ -29,6 +29,22 @@ h1, h2, h3, .navbar-brand {
     --bs-btn-hover-border-color: #cf9345;
 }
 
+/* Menu thumbnails (gradient placeholders — real images can be dropped in later). */
+.menu-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+    min-height: 160px;
+    color: #fff;
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+    background: linear-gradient(135deg, var(--vg-primary), var(--vg-accent));
+}
+.menu-thumb-lg { min-height: 320px; font-size: 1.6rem; border-radius: .5rem; }
+.menu-thumb-sm { min-height: 80px; }
+
 /* Ensure a visible focus indicator for keyboard users (RGAA). */
 a:focus-visible,
 button:focus-visible,
