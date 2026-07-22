@@ -30,6 +30,7 @@ Stack : **PHP 8 (PDO)** · **MySQL 8 / MariaDB** (relationnel) · **MongoDB**
   cas d'utilisation, séquences (diagrammes Mermaid).
 - [Déploiement](docs/deploiement.md) · [Sécurité](docs/securite.md)
 - [Manuel d'utilisation](docs/manuel-utilisateur.md) · [Traçabilité QA](docs/qa-traceabilite.md)
+- [Gestion de projet](docs/gestion-projet.md) — méthodologie, board Trello, workflow Git
 
 ---
 
