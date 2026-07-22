@@ -18,6 +18,7 @@ use App\Controllers\OrderController;
 use App\Controllers\EmployeeController;
 use App\Controllers\CatalogController;
 use App\Controllers\AdminController;
+use App\Controllers\ContactController;
 
 /** @var Router $router */
 
@@ -94,9 +95,16 @@ $router->get('/admin/employes', [$admin, 'employees']);
 $router->post('/admin/employes/nouveau', [$admin, 'createEmployee']);
 $router->post('/admin/employes/{id}/statut', [$admin, 'toggleEmployee']);
 
+// --- Contact (Phase 10) ---
+$contact = new ContactController();
+$router->get('/contact', [$contact, 'show']);
+$router->post('/contact', [$contact, 'submit']);
+
 // --- Legal / RGPD ---
 $legal = new LegalController();
 $router->get('/politique-confidentialite', [$legal, 'privacy']);
+$router->get('/mentions-legales', [$legal, 'mentions']);
+$router->get('/cgv', [$legal, 'cgv']);
 
 // --- System / diagnostics ---
 $router->get('/health', [new HealthController(), 'index']);
