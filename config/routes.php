@@ -45,8 +45,17 @@ $router->get('/commander', [$order, 'showForm']);
 $router->post('/commander/devis', [$order, 'quote']);
 $router->post('/commander', [$order, 'submit']);
 
-// --- Account (Phase 4 stub, extended in Phase 7) ---
-$router->get('/mon-compte', [new AccountController(), 'index']);
+// --- Account / user area (Phases 4 & 7) ---
+$account = new AccountController();
+$router->get('/mon-compte', [$account, 'index']);
+$router->get('/mon-compte/commandes', [$account, 'orders']);
+$router->get('/mon-compte/commandes/{id}', [$account, 'showOrder']);
+$router->post('/mon-compte/commandes/{id}/annuler', [$account, 'cancelOrder']);
+$router->get('/mon-compte/commandes/{id}/modifier', [$account, 'editOrder']);
+$router->post('/mon-compte/commandes/{id}/modifier', [$account, 'updateOrder']);
+$router->post('/mon-compte/commandes/{id}/avis', [$account, 'submitReview']);
+$router->get('/mon-compte/profil', [$account, 'profile']);
+$router->post('/mon-compte/profil', [$account, 'updateProfile']);
 
 // --- Legal / RGPD ---
 $legal = new LegalController();
